@@ -1,7 +1,7 @@
 ---
 title: "feat: blurGPT Chrome Extension — Blur Chat Sidebar Titles"
 type: feat
-status: active
+status: completed
 date: 2026-04-13
 origin: docs/brainstorms/2026-04-13-blur-chat-sidebar-extension-brainstorm.md
 ---

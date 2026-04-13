@@ -29,3 +29,6 @@ hr { border: none; border-top: 1px solid #e5e5e5; margin: 4px 0; }
 }
 input:checked + .slider { background: #2563eb; }
 input:checked + .slider::before { transform: translateX(16px); }
+
+/* Frozen state: global ON locks individual toggles */
+.toggle:has(input:disabled) { cursor: not-allowed; opacity: 0.55; }

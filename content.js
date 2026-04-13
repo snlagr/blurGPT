@@ -1,7 +1,7 @@
 const SITE_SELECTORS = {
-  'chatgpt.com': `nav[aria-label="Chat history"] a[href*="/c/"]`,
-  'claude.ai': `[data-dd-action-name="sidebar-chat-item"]`,
-  'gemini.google.com': `[data-test-id="conversation"]`,
+  'chatgpt.com': `nav[aria-label="Chat history"] a[href*="/c/"] .truncate`,
+  'claude.ai': `[data-dd-action-name="sidebar-chat-item"] span.truncate`,
+  'gemini.google.com': `[data-test-id="conversation"] .conversation-title`,
 };
 
 const DEFAULT_STATE = {
@@ -22,7 +22,6 @@ function getSite() {
 }
 
 const site = getSite();
-if (!site) return;
 
 // Inject persistent stylesheet into document.head.
 // Using a <style> tag (not inline element.style) means the CSS cascade
@@ -30,11 +29,12 @@ if (!site) return;
 // needing a MutationObserver. React/Angular re-renders don't strip it.
 const style = document.createElement('style');
 style.id = 'blurgpt-styles';
-style.textContent = `${SITE_SELECTORS[site]} { filter: blur(8px) !important; }`;
+style.textContent = `${SITE_SELECTORS[site]} { filter: blur(4px) !important; }`;
 document.head.appendChild(style);
 
 function applyState(state) {
-  style.disabled = !(state.globalEnabled && state.sites[site]);
+  // Blur when global is ON, or when global is OFF but this site is individually enabled
+  style.disabled = !state.globalEnabled && !state.sites[site];
 }
 
 // Load initial state from storage (defaults to all enabled)

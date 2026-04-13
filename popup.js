@@ -10,8 +10,6 @@ function getState() {
 
 async function saveAndBroadcast(state) {
   await chrome.storage.sync.set(state);
-  // Broadcast to all open tabs on the three sites so blur toggles live
-  // without requiring a page refresh. host_permissions covers tab URL matching.
   const tabs = await chrome.tabs.query({ url: SITES.map((s) => `https://${s}/*`) });
   for (const tab of tabs) {
     chrome.tabs.sendMessage(tab.id, { action: 'updateState', state }).catch(() => {});
@@ -20,11 +18,14 @@ async function saveAndBroadcast(state) {
 
 function renderState(state) {
   document.getElementById('global').checked = state.globalEnabled;
+  // When global is ON: individual toggles are frozen (disabled) at the ON state.
+  // When global is OFF: individual toggles are free to control each site.
+  const frozen = state.globalEnabled;
   for (const site of SITES) {
-    document.getElementById(`site-${site}`).checked = state.sites[site];
+    const input = document.getElementById(`site-${site}`);
+    input.checked = state.sites[site];
+    input.disabled = frozen;
   }
-  // Dim per-site toggles when global is OFF to signal they're overridden
-  document.getElementById('site-rows').style.opacity = state.globalEnabled ? '1' : '0.4';
 }
 
 // Initialise popup with stored state
@@ -32,13 +33,17 @@ getState().then(renderState);
 
 // Global toggle
 document.getElementById('global').addEventListener('change', async (e) => {
+  const newGlobal = e.target.checked;
   const state = await getState();
-  state.globalEnabled = e.target.checked;
+  state.globalEnabled = newGlobal;
+  // Turning global ON → set all sites ON (and freeze them in the UI).
+  // Turning global OFF → reset all sites to OFF so individual control starts clean.
+  for (const site of SITES) state.sites[site] = newGlobal;
   await saveAndBroadcast(state);
   renderState(state);
 });
 
-// Per-site toggles
+// Per-site toggles — only reachable when global is OFF (inputs are disabled otherwise)
 for (const site of SITES) {
   document.getElementById(`site-${site}`).addEventListener('change', async (e) => {
     const state = await getState();
