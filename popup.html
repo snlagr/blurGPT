@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <div class="row global">
+      <span class="label">Blur all</span>
+      <label class="toggle">
+        <input type="checkbox" id="global" />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <hr>
+    <div class="site-rows" id="site-rows">
+      <div class="row">
+        <span class="label">ChatGPT</span>
+        <label class="toggle">
+          <input type="checkbox" id="site-chatgpt.com" data-site="chatgpt.com" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="row">
+        <span class="label">Claude</span>
+        <label class="toggle">
+          <input type="checkbox" id="site-claude.ai" data-site="claude.ai" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="row">
+        <span class="label">Gemini</span>
+        <label class="toggle">
+          <input type="checkbox" id="site-gemini.google.com" data-site="gemini.google.com" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
